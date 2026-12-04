@@ -4658,10 +4658,16 @@ if('serviceWorker' in navigator){
     iosTip.style.cssText = 'display:none;position:fixed;left:16px;right:16px;bottom:80px;z-index:99999;' +
       'background:#fff;color:#2a1f04;border:2px solid #B98A2E;border-radius:14px;padding:14px 16px;' +
       'font-family:Cairo,sans-serif;font-size:14.5px;line-height:1.9;box-shadow:0 6px 22px rgba(0,0,0,.35);text-align:right;';
-    iosTip.innerHTML = 'عشان تثبّت التطبيق على آيفون:<br>' +
-      '1️⃣ دوس زرار المشاركة <b>⬆️ Share</b> تحت (أو فوق) في المتصفح<br>' +
-      '2️⃣ مرّر واختار <b>"Add to Home Screen"</b> (إضافة إلى الشاشة الرئيسية)<br>' +
-      '3️⃣ دوس <b>"Add"</b> (إضافة) فوق يمين';
+    iosTip.innerHTML = '<div style="display:flex;gap:8px;margin-bottom:6px"><button type="button" data-k="i" style="flex:1;padding:8px;border-radius:10px;border:2px solid #B98A2E;background:#B98A2E;color:#fff;font:700 13px Cairo,sans-serif">🍎 آيفون (iPhone)</button><button type="button" data-k="a" style="flex:1;padding:8px;border-radius:10px;border:2px solid #B98A2E;background:#fff;color:#2a1f04;font:700 13px Cairo,sans-serif">🤖 أندرويد (Android)</button></div>' +
+      '<div id="ftv-ins-i">1️⃣ افتح الرابط في <b>سفاري (Safari)</b><br>2️⃣ اضغط زر <b>مشاركة (Share)</b> ⬆️<br>3️⃣ اختر <b>«إضافة إلى الشاشة الرئيسية (Add to Home Screen)»</b><br>4️⃣ اضغط <b>«إضافة (Add)»</b></div>' +
+      '<div id="ftv-ins-a" style="display:none">1️⃣ افتح الرابط في <b>كروم (Chrome)</b><br>2️⃣ اضغط القائمة <b>⋮ (More)</b> أعلى الشاشة<br>3️⃣ اختر <b>«تثبيت التطبيق (Install app)»</b> أو <b>«إضافة إلى الشاشة الرئيسية (Add to Home screen)»</b><br>4️⃣ اضغط <b>«تثبيت (Install)»</b></div>';
+    iosTip.addEventListener('click', function(e){
+      var k = e.target && e.target.getAttribute && e.target.getAttribute('data-k');
+      if(!k) return;
+      document.getElementById('ftv-ins-i').style.display = k==='i' ? '' : 'none';
+      document.getElementById('ftv-ins-a').style.display = k==='a' ? '' : 'none';
+      iosTip.querySelectorAll('button').forEach(function(x){ var on = x.getAttribute('data-k')===k; x.style.background = on ? '#B98A2E' : '#fff'; x.style.color = on ? '#fff' : '#2a1f04'; });
+    });
     document.body.appendChild(iosTip);
 
     iosBtn.addEventListener('click', function(){
