@@ -4778,11 +4778,27 @@ let M=null;
 function marry(pid){
   const pre = pid&&state.people[pid]&&state.people[pid].gender==='m'&&isReal(state.people[pid]) ? pid : '';
   M={step:1,pre,t1:'',h:{name:'',hint:'',fa:true},hsel:pre,w:{name:'',hint:''},wsel:'new',sons:[],daus:[],tS:'',tD:'',par1:null};
+  M.skipW=false;
+  if(pre){
+    const sp=spouseOptions(pre).filter(isReal);
+    if(sp.length){
+      M.skipW=true; M.h={name:state.people[pre].first_name,hint:'',fa:false}; M.par1=[];
+      if(sp.length===1){ M.wsel=sp[0].id; M.step=2; } else { M.step=0; }
+    }
+  }
   mStep();
 }
 function stepHead(n,t){ const b=$('wz-body'); b.innerHTML=''; title('💍 الخطوة '+n+' من 4: '+t); }
 function mStep(){
   stopMic();
+  if(M.step===0){
+    title('💍 لأي زوجة الأبناء؟'); const b=$('wz-body'); b.innerHTML='';
+    const pn=state.people[M.pre];
+    b.appendChild(E('div','hint','👤 '+lab(pn)+'. اختر الزوجة التي ستُضاف أبناؤها.'));
+    spouseOptions(M.pre).filter(isReal).forEach(w=>{ const x=E('button','btn btn-primary',lab(w)); x.style.cssText='width:100%;padding:16px;font-size:16px;margin-top:10px'; x.onclick=()=>{ M.wsel=w.id; M.step=2; mStep(); }; b.appendChild(x); });
+    const nw=E('button','btn','➕ زوجة أخرى جديدة'); nw.style.cssText='width:100%;padding:14px;margin-top:14px'; nw.onclick=()=>{ M.skipW=false; M.wsel='new'; M.step=1; mStep(); }; b.appendChild(nw);
+    foot([{t:'▶ رجوع',f:()=>home(M.pre)},{t:'إنهاء',f:closeW}]); return;
+  }
   if(M.step===1){
     stepHead(1,'الزواج'); const b=$('wz-body');
     const pn=M.pre?state.people[M.pre]:null;
@@ -4797,7 +4813,11 @@ function mStep(){
     const ch=E('div'); ch.id='wz-ch'; b.appendChild(ch);
     const redrawChips=()=>{ chipsEditor(ch,M[arr],()=>chipWarn(ch,M[arr]),redrawChips); chipWarn(ch,M[arr]); };
     if(!M[arr].length&&M[k]) M[arr]=splitList(M[k]); redrawChips();
-    foot([{t:'إلغاء',f:closeW},{t:'▶ رجوع',f:()=>{ stopMic(); M.step--; mStep(); }},{t:'التالي ◀',p:1,f:()=>{ stopMic(); M.step++; mStep(); }}]);
+    if(M.step===2&&M.skipW){
+      const wf=state.people[M.wsel]; if(wf) b.insertBefore(E('div','hint','👩 الأبناء لزوجته: '+lab(wf)),b.firstChild);
+      const alt=E('button','btn','➕ أريد أضيف زوجة أخرى'); alt.style.cssText='width:100%;margin-top:12px;padding:12px'; alt.onclick=()=>{ stopMic(); M.skipW=false; M.wsel='new'; M.step=1; mStep(); }; b.appendChild(alt);
+    }
+    foot([{t:'إلغاء',f:closeW},{t:'▶ رجوع',f:()=>{ stopMic(); if(M.step===2&&M.skipW){ if(spouseOptions(M.pre).filter(isReal).length>1){ M.step=0; mStep(); } else home(M.pre); } else { M.step--; mStep(); } }},{t:'التالي ◀',p:1,f:()=>{ stopMic(); M.step++; mStep(); }}]);
   } else mPreview();
 }
 function parseM1(){
