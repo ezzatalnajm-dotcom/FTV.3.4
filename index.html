@@ -201,6 +201,8 @@
   <div id="topbar">
     <h1 class="brand-font">🌳 شجرة العائلة</h1>
     <button class="tb-btn" id="btn-add-root" style="display:none">➕ إضافة شخص</button>
+    <button class="tb-btn" id="btn-voice">🎤 بالصوت</button>
+    <button class="tb-btn" id="btn-listen">🔊 اسمع الشجرة</button>
     <button class="tb-btn" id="btn-undo">↩️ تراجع</button>
     <button class="tb-btn" id="btn-backup">💾 حفظ</button>
     <button class="tb-btn" id="btn-share">🔗 مشاركة</button>
@@ -232,6 +234,7 @@
           <button class="tb-btn" id="btn-secret" style="width:100%">🔑 المفتاح السري</button>
           <button class="tb-btn" id="btn-transfer" style="width:100%">👑 نقل الإدارة</button>
           <button class="tb-btn" id="btn-contact-us" style="width:100%">📞 تواصل معنا</button>
+          <button class="tb-btn danger" id="btn-reset" style="width:100%">🧹 تصفير الشجرة</button>
         </div>
       </div>
     </div>
@@ -623,6 +626,7 @@
     <div class="modal-head"><h2 id="card-title">حدث مهم</h2><button class="modal-close" data-close>✕</button></div>
     <div class="modal-body" id="card-body"></div>
     <div class="modal-foot">
+      <button class="btn" id="card-voice-btn">🎤 مناسبة بالصوت</button>
       <button class="btn" id="card-broadcast-btn">🎉 دعوات ومناسبات</button>
       <button class="btn btn-primary" id="card-save-close-btn">💾 حفظ</button>
     </div>
@@ -665,6 +669,59 @@
 
 <div class="toast" id="toast"></div>
 <div id="coach-banner"><span id="coach-text" style="flex:1"></span><span class="coach-close" id="coach-close">✕</span></div>
+
+<!-- ===== voice / export / reset (added) ===== -->
+<div class="modal-overlay" id="modal-voice">
+  <div class="modal">
+    <div class="modal-head"><h2>🎤 الإضافة بالصوت</h2><button class="modal-close" data-close>✕</button></div>
+    <div class="modal-body">
+      <div id="vc-step1">
+        <div class="hint" id="vc-ctx" style="display:none;background:#e8f5ec;font-weight:700"></div>
+        <div class="hint" id="vc-hint">اضغط الزر الكبير وتكلّم بجملة واحدة، أو اكتب في المربع. سيظهر كلامك في المربع لتصحّحه، ثم أريك ما سيتغير قبل أن ينفَّذ أي شيء.</div>
+        <button class="btn btn-primary" id="vc-mic" style="width:100%;padding:16px;font-size:17px;margin-top:10px">🎤 اضغط وتكلّم</button>
+        <div id="vc-status" style="font-size:13px;color:var(--ink-soft);min-height:20px;margin-top:6px;text-align:center"></div>
+        <div class="field"><label>كلامك (يمكنك تصحيحه)</label>
+          <textarea id="vc-text" rows="4" style="width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:9px;font-family:'Cairo';font-size:15px;background:#fff" placeholder="مثال: أضف ابن لأحمد اسمه محمد"></textarea></div>
+        <div class="hint" id="vc-examples"><b>أمثلة:</b><br>• ابدأ الشجرة باسم أحمد<br>• أضف ابن لأحمد اسمه محمد<br>• أضف زوجة لمحمد اسمها فاطمة<br>• أضف أب لأحمد اسمه علي<br>• غيّر اسم محمد إلى محمود<br>• ميلاد محمد سنة 1990<br>• توفي علي سنة 2015<br>• أضف مناسبة زواج لمحمد بتاريخ 12/5/2025 في الرياض<br>يمكنك قول أكثر من جملة، افصل بينها بكلمة «ثم».</div>
+      </div>
+      <div id="vc-step2" style="display:none"></div>
+      <div id="vc-step3" style="display:none"></div>
+    </div>
+    <div class="modal-foot" id="vc-foot1"><button class="btn" data-close>إلغاء</button><button class="btn btn-primary" id="vc-understand">👀 افهم كلامي</button></div>
+    <div class="modal-foot" id="vc-foot2" style="display:none"><button class="btn" id="vc-back">↩️ عدّل الكلام</button><button class="btn btn-primary" id="vc-run">✅ نفّذ</button></div>
+    <div class="modal-foot" id="vc-foot3" style="display:none"><button class="btn btn-primary" data-close>تم</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-export">
+  <div class="modal">
+    <div class="modal-head"><h2>📖 تصدير الشجرة</h2><button class="modal-close" data-close>✕</button></div>
+    <div class="modal-body">
+      <div class="hint">اختر ما تريد حفظه على جهازك. لا يُرسل شيء لأحد، والكتاب لا يحوي أرقام الهواتف ولا العناوين.</div>
+      <button class="btn btn-primary" id="ex-png" style="width:100%;padding:14px;font-size:16px">🖼️ حفظ الشجرة كصورة</button>
+      <button class="btn btn-primary" id="ex-pdf" style="width:100%;padding:14px;font-size:16px">📖 حفظ الكتاب العائلي (PDF)</button>
+      <div id="ex-status" style="font-size:13px;color:var(--ink-soft);text-align:center;min-height:20px"></div>
+    </div>
+    <div class="modal-foot"><button class="btn" data-close>إغلاق</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-reset">
+  <div class="modal">
+    <div class="modal-head"><h2>🧹 تصفير الشجرة</h2><button class="modal-close" data-close>✕</button></div>
+    <div class="modal-body">
+      <div id="rs-step1">
+        <div class="hint" style="background:#fdeceb;color:#7a1f1f" id="rs-warn"></div>
+      </div>
+      <div id="rs-step2" style="display:none">
+        <div class="hint">قبل المسح سأنزّل نسخة احتياطية تلقائيًا على جهازك (ملف JSON) لتسترجع منها لاحقًا.</div>
+        <div class="field"><label>للتأكيد اكتب كلمة: <b>تصفير</b></label><input type="text" id="rs-word" autocomplete="off" style="width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:9px;font-family:'Cairo';font-size:15px"></div>
+      </div>
+    </div>
+    <div class="modal-foot" id="rs-foot1"><button class="btn" data-close>إلغاء</button><button class="btn btn-danger" id="rs-next">متابعة</button></div>
+    <div class="modal-foot" id="rs-foot2" style="display:none"><button class="btn" data-close>إلغاء</button><button class="btn btn-danger" id="rs-go" disabled>🧹 صفّر الشجرة الآن</button></div>
+  </div>
+</div>
 
 <script>
 (function(){
@@ -1847,7 +1904,9 @@ function openRadialFor(pid, evt, isAlias){
     const descend = document.createElement('button'); descend.textContent = highlightedDescendantsId===pid ? '✖️ إلغاء تعيين النسل' : '🎨 تعيين النسل'; descend.onclick=()=>{ closeRadialMenu(); toggleDescendantHighlight(pid); };
     const dup = document.createElement('button'); dup.textContent='🔁 ده نفس شخص موجود بالفعل'; dup.onclick=()=>{ closeRadialMenu(); openMarkDuplicate(pid); };
     const del = document.createElement('button'); del.className='rm-del'; del.textContent='🗑️ حذف'; del.onclick=()=>{ closeRadialMenu(); deletePerson(pid); };
-    const buttons = [add,edit,card,lineage,descend,continueShare,share,dup];
+    const evv = document.createElement('button'); evv.textContent='🎤 إضافة مناسبة بالصوت'; evv.onclick=()=>{ closeRadialMenu(); window.__openVoiceFor(pid); };
+    const vv = document.createElement('button'); vv.textContent='🎤 أوامر بالصوت لهذا الشخص'; vv.onclick=()=>{ closeRadialMenu(); window.__openVoiceFor(pid); };
+    const buttons = [add,edit,card,evv,lineage,descend,continueShare,share,dup];
     if(currentTreeId==='main'){
       const p = state.people[pid];
       // marriage/kinship corner: only for a MARRIED female, seeded as her own independent
@@ -3707,6 +3766,633 @@ document.getElementById('btn-undo').addEventListener('click', doUndo);
     loadData();
   }
 })();
+
+/* ============================= VOICE INPUT / EXPORT / RESET (added) ============================= */
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+function guardEdit(){ if(typeof readOnly!=='undefined' && readOnly){ toast('هذه نسخة عرض فقط'); return false; } return true; }
+
+/* ---------- text helpers ---------- */
+function digits(s){ return String(s||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)); }
+function clean(s){ return digits(s).replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[،,]/g,' ').replace(/\s+/g,' ').trim(); }
+function nrm(s){ return clean(s).replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[ؤئ]/g,'ء').toLowerCase(); }
+const NAME_MARK = ['اسمه','اسمها','اسمهم','يسمي','تسمي','يدعي','تدعي','اسمو'];
+const STOP_AFTER = ['متوفي','متوفاه','متوفى','توفي','توفى','متوفيه','ميتا'];
+const REL = { 'ابن':'son','ولد':'son','ابنه':'daughter','ابنت':'daughter','بنت':'daughter',
+  'زوجه':'spouse','زوج':'spouse','اب':'father','والد':'father','ام':'mother','والده':'mother' };
+const REL_AR = { son:'ابن', daughter:'ابنة', spouse:'زوج/زوجة', father:'أب', mother:'أم' };
+
+function people(){ return Object.values(state.people).filter(p=>!p.alias_of); }
+function nameOf(p){ return fullName(p); }
+
+/* find people by spoken name; returns {list, score} best matches */
+function findPeople(spoken){
+  const q = nrm(spoken); if(!q) return [];
+  const qt = q.split(' ');
+  let best = 0, out = [];
+  people().forEach(p=>{
+    const full = nrm(nameOf(p)), first = nrm(p.first_name||'');
+    const ft = full.split(' ');
+    let sc = 0;
+    if(full===q) sc = 4;
+    else if(first===q) sc = 3;
+    else if(qt.every(t=>ft.includes(t))) sc = 2;
+    else if(full.startsWith(q)) sc = 1;
+    if(sc>best){ best = sc; out = [p]; } else if(sc===best && sc>0) out.push(p);
+  });
+  return out;
+}
+/* target with optional leading ل / لـ attached to the name */
+function resolveTarget(tokens, virtual){
+  const spoken = tokens.join(' ').trim();
+  if(!spoken) return {spoken:'', cands:[], virtual:null};
+  let cands = findPeople(spoken);
+  if(!cands.length && /^ل/.test(nrm(tokens[0]||'')) && nrm(tokens[0]).length>2){
+    const alt = [tokens[0].replace(/^[لل]ـ?/,'')].concat(tokens.slice(1)).join(' ');
+    const c2 = findPeople(alt); if(c2.length){ cands = c2; return {spoken:alt, cands, virtual:null}; }
+    const v2 = virtual.find(v=>v.key===nrm(alt)); if(v2) return {spoken:alt, cands:[], virtual:v2};
+  }
+  if(cands.length) return {spoken, cands, virtual:null};
+  const v = virtual.find(v=>v.key===nrm(spoken) || v.key.split(' ')[0]===nrm(spoken));
+  return {spoken, cands:[], virtual:v||null};
+}
+function stripL(tokens){
+  const t = tokens.slice();
+  while(t.length && ['ل','الي','الى','عند','من'].includes(nrm(t[0]))) t.shift();
+  return t;
+}
+function parseDate(text){
+  const t = digits(text);
+  let m = t.match(/(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{4})/);
+  if(m) return {y:m[3], m:+m[2], d:+m[1]};
+  m = t.match(/(\d{1,2})\s*[\/\-.]\s*(\d{4})/);
+  if(m) return {y:m[2], m:+m[1], d:''};
+  m = t.match(/(?:^|\D)(1[0-9]{3}|20[0-9]{2})(?:\D|$)/);
+  if(m) return {y:m[1], m:'', d:''};
+  return null;
+}
+function fmtDate(d){ return d.d&&d.m ? `${d.d}/${d.m}/${d.y}` : (d.m ? `${d.m}/${d.y}` : d.y); }
+function genderWord(tokens){
+  const n = tokens.map(nrm);
+  if(n.some(w=>['انثي','انثى','بنت','ابنه','امراه','سيده','زوجه','وحده'].includes(w))) return 'f';
+  return 'm';
+}
+
+/* ---------- parser: one sentence -> command ---------- */
+function ctxTgt(ctx){ return ctx && state.people[ctx] ? {spoken:nameOf(state.people[ctx]), cands:[state.people[ctx]], virtual:null} : null; }
+function parseOne(raw, virtual, ctx){
+  const text = clean(raw); if(!text) return null;
+  const tokens = text.split(' ');
+  const nt = tokens.map(nrm);
+  const cmd = { raw:text };
+  const mIdx = nt.findIndex(w=>NAME_MARK.includes(w));
+  const hasBirth = nt.some(w=>['ميلاد','ميلاده','مواليد','مولود','ولد','تولد','ولادة','ولاده'].includes(w)) && !(nt.includes('ابن')||nt.includes('ابنه'));
+  const hasDeath = nt.some(w=>['وفاه','وفاته','توفي','توفى','متوفي','متوفاه','متوفى'].includes(w));
+
+  // rename
+  if(nt.some(w=>['غير','غيري','بدل','عدل','صحح','تغيير'].includes(w)) && (nt.includes('اسم')||nt.includes('الاسم'))){
+    const i = Math.max(nt.indexOf('اسم'), nt.indexOf('الاسم'));
+    let j = nt.findIndex((w,k)=>k>i && ['الي','الى'].includes(w));
+    if(j<0) j = nt.findIndex((w,k)=>k>i && w==='ل');
+    if(j<0) return {raw:text, kind:'bad', err:'لم أفهم الاسم الجديد. قل مثلًا: غيّر اسم محمد إلى محمود'};
+    const tt0 = stripL(tokens.slice(i+1, j));
+    const tgt = tt0.length ? resolveTarget(tt0, virtual) : (ctxTgt(ctx) || resolveTarget([], virtual));
+    const newName = tokens.slice(j+1).join(' ').trim();
+    if(!newName) return {raw:text, kind:'bad', err:'لم أسمع الاسم الجديد'};
+    return Object.assign(cmd,{kind:'rename', tgt, newName});
+  }
+  // add relation
+  const rIdx = nt.findIndex(w=>REL[w]);
+  if(rIdx>=0 && mIdx>=0){
+    const type = REL[nt[rIdx]];
+    let tgtTokens;
+    if(mIdx>rIdx){
+      tgtTokens = stripL(tokens.slice(rIdx+1, mIdx));
+      if(!tgtTokens.length) tgtTokens = stripL(tokens.slice(0, rIdx).filter((w,k)=>!['اضف','سجل','ضيف','زود'].includes(nt[k])));
+    } else {
+      tgtTokens = stripL(tokens.slice(0, rIdx).filter((w,k)=>!['اضف','سجل','ضيف','زود'].includes(nt[k])));
+    }
+    let nameTokens = tokens.slice(mIdx+1);
+    let dead = false;
+    const sIdx = nameTokens.findIndex(w=>STOP_AFTER.includes(nrm(w)));
+    if(sIdx>=0){ dead = true; nameTokens = nameTokens.slice(0,sIdx); }
+    if(!nameTokens.length) return {raw:text, kind:'bad', err:'لم أسمع اسم الشخص الجديد. قل: ... اسمه فلان'};
+    if(!tgtTokens.length && !ctx) return {raw:text, kind:'bad', err:'لم أفهم لمن يُضاف. قل: أضف ابن لأحمد اسمه محمد'};
+    const tgt = tgtTokens.length ? resolveTarget(tgtTokens, virtual) : ctxTgt(ctx);
+    return Object.assign(cmd,{kind:'add', type, tgt, newName:nameTokens.join(' '), dead});
+  }
+  // start tree / add first person
+  if(mIdx>=0 && (nt.includes('شجره')||nt.includes('الشجره')||nt.includes('شخص')||nt.includes('ابدا')||nt.includes('انشي')||nt.includes('انشاء')||nt.includes('اول'))){
+    let nameTokens = tokens.slice(mIdx+1);
+    const sIdx = nameTokens.findIndex(w=>STOP_AFTER.includes(nrm(w)));
+    let dead=false; if(sIdx>=0){ dead=true; nameTokens = nameTokens.slice(0,sIdx); }
+    if(!nameTokens.length) return {raw:text, kind:'bad', err:'لم أسمع الاسم'};
+    return Object.assign(cmd,{kind:'root', newName:nameTokens.join(' '), gender:genderWord(tokens.slice(0,mIdx)), dead});
+  }
+  if((nt.includes('ابدا')||nt.includes('انشي')||nt.includes('ابدأ')) && (nt.includes('باسم')||nt.includes('ب'))){
+    const bi = nt.findIndex(w=>w==='باسم'||w==='ب');
+    const nameTokens = tokens.slice(bi+1);
+    if(nameTokens.length) return Object.assign(cmd,{kind:'root', newName:nameTokens.join(' '), gender:genderWord(tokens.slice(0,bi)), dead:false});
+  }
+  // event / occasion
+  if(nt.some(w=>['مناسبه','حدث','فعاليه','مناسبة'].includes(w))){
+    const nText = nt.join(' ');
+    let type = 'أخرى', bestLen = 0;
+    EVENT_TYPES.forEach(t=>{ const n = nrm(t); if(t!=='أخرى' && n.split(/[\s\/]+/).every(w=>nText.split(' ').includes(w)) && n.length>bestLen){ type=t; bestLen=n.length; } });
+    const date = parseDate(text);
+    const STOP = ['بتاريخ','تاريخ','في','الحضور','حضور','مكان','المكان','سنه','عام'];
+    let place = '', attend = '';
+    const pi = nt.findIndex((w,k)=>(w==='في'||w==='مكان'||w==='المكان') && !/^\d/.test(nt[k+1]||'') && nt[k+1]!=='سنه' && nt[k+1]!=='عام');
+    if(pi>=0){ const rest=[]; for(let k=pi+1;k<tokens.length;k++){ if(['بتاريخ','الحضور','حضور'].includes(nt[k])||/^\d/.test(tokens[k])) break; rest.push(tokens[k]); } place = rest.join(' '); }
+    const ai = nt.findIndex(w=>w==='الحضور'||w==='حضور');
+    if(ai>=0) attend = tokens.slice(ai+1).join(' ');
+    let li = nt.findIndex((w,k)=>k>0 && (w==='ل' || (w.length>2 && w[0]==='ل' && !['لم'].includes(w))) && !EVENT_TYPES.some(t=>nrm(t).split(/[\s\/]+/).includes(w)));
+    let tgt = null;
+    if(li>=0){ const rest=[]; for(let k=li;k<tokens.length;k++){ if(k>li && (STOP.includes(nt[k])||/^\d/.test(tokens[k]))) break; rest.push(tokens[k]); } tgt = resolveTarget(stripL(rest.length? rest : []), virtual); if(!tgt.spoken) tgt=null; }
+    if(!tgt) tgt = ctxTgt(ctx);
+    if(!tgt) return {raw:text, kind:'bad', err:'لمن هذه المناسبة؟ قل مثلًا: أضف مناسبة زواج لمحمد بتاريخ 12/5/2025'};
+    return Object.assign(cmd,{kind:'event', tgt, evType:type, date, place, attend});
+  }
+  // dates / death
+  if(hasBirth || hasDeath){
+    const date = parseDate(text);
+    const skip = new Set(['تاريخ','ميلاد','ميلاده','مواليد','مولود','ولد','تولد','وفاه','وفاته','توفي','توفى','متوفي','متوفاه','متوفى','سنه','عام','في','ل','عمره','ولادة','ولاده','هو','هي']);
+    const tt = tokens.filter((w,k)=>!skip.has(nt[k]) && !/^\d/.test(w) && !/^\d/.test(digits(w)));
+    const tgt = tt.length ? resolveTarget(stripL(tt), virtual) : ctxTgt(ctx);
+    if(!tgt) return {raw:text, kind:'bad', err:'لم أفهم اسم الشخص'};
+    if(hasDeath && !hasBirth) return Object.assign(cmd,{kind:'death', tgt, date});
+    if(hasBirth && !hasDeath){
+      if(!date) return {raw:text, kind:'bad', err:'لم أفهم التاريخ. اكتب السنة بالأرقام مثل 1990'};
+      return Object.assign(cmd,{kind:'birth', tgt, date});
+    }
+  }
+  return {raw:text, kind:'bad', err:'لم أفهم هذه الجملة. جرّب إحدى الصيغ في الأمثلة'};
+}
+function splitSentences(text){
+  return String(text||'').split(/[\n.؟!؛]+|\s+ثم\s+|\s+وبعدين\s+/).map(s=>s.trim()).filter(Boolean);
+}
+function buildPlan(text, ctx){
+  const virtual = []; const plan = [];
+  const treeEmpty = people().length===0;
+  splitSentences(text).forEach(sent=>{
+    const c = parseOne(sent, virtual, ctx);
+    if(!c) return;
+    c.id = plan.length;
+    if(c.kind==='root'){
+      if(!treeEmpty && !virtual.length){ c.kind='bad'; c.err='الشجرة فيها أشخاص بالفعل. أضف قريبًا لأحد منهم، مثل: أضف ابن لأحمد اسمه محمد'; }
+      else { virtual.push({key:nrm(c.newName), idx:c.id, name:c.newName}); }
+    }
+    if(c.kind==='add'){
+      if(!c.tgt.cands.length && !c.tgt.virtual){ c.kind='bad'; c.err=`لم أجد «${c.tgt.spoken.replace(/^ل(?=\S{3})/,'')}» في الشجرة`; }
+      else virtual.push({key:nrm(c.newName), idx:c.id, name:c.newName});
+    }
+    if(['rename','birth','death','event'].includes(c.kind) && !c.tgt.cands.length && !c.tgt.virtual){
+      c.err = `لم أجد «${c.tgt.spoken.replace(/^ل(?=\S{3})/,'')}» في الشجرة`; c.kind='bad';
+    }
+    if(c.tgt && c.tgt.cands && c.tgt.cands.length) c.sel = c.tgt.cands[0].id;
+    plan.push(c);
+  });
+  return plan;
+}
+function who(c){
+  if(c.tgt.virtual) return c.tgt.virtual.name;
+  const id = c.sel; return id ? nameOf(state.people[id]) : c.tgt.spoken;
+}
+function describe(c){
+  switch(c.kind){
+    case 'root': return `إضافة أول شخص في الشجرة: «${c.newName}»${c.gender==='f'?' (أنثى)':''}${c.dead?' (متوفى)':''}`;
+    case 'add': {
+      const rel = c.type==='spouse' ? 'زوج/زوجة' : REL_AR[c.type];
+      return `إضافة ${rel} لـ«${who(c)}» باسم «${c.newName}»${c.dead?' (متوفى)':''}`;
+    }
+    case 'rename': return `تغيير اسم «${who(c)}» إلى «${c.newName}»`;
+    case 'birth': return `تسجيل ميلاد «${who(c)}»: ${fmtDate(c.date)}`;
+    case 'event': return `إضافة مناسبة «${c.evType}» لـ«${who(c)}»${c.date?' بتاريخ '+fmtDate(c.date):''}${c.place?' في '+c.place:''}${c.attend?' (الحضور: '+c.attend+')':''}`;
+    case 'death': return `تسجيل أن «${who(c)}» متوفى${c.date?' سنة '+fmtDate(c.date):''}`;
+  }
+  return c.raw;
+}
+function renderPlan(plan){
+  const box = $('vc-step2'); box.innerHTML='';
+  const ok = plan.filter(c=>c.kind!=='bad').length;
+  const head = document.createElement('div'); head.className='hint';
+  head.textContent = ok ? 'هذا ما فهمته. راجعه ثم اضغط «نفّذ». لن يتغير شيء قبل ذلك.' : 'لم أفهم شيئًا قابلًا للتنفيذ. عدّل الكلام وحاول مرة أخرى.';
+  box.appendChild(head);
+  plan.forEach(c=>{
+    const row = document.createElement('div');
+    row.style.cssText='border:1.5px solid '+(c.kind==='bad'?'#e3b3b3':'var(--line)')+';border-radius:10px;padding:10px 12px;margin-top:8px;background:'+(c.kind==='bad'?'#fdeceb':'#fff');
+    const t = document.createElement('div'); t.style.cssText='font-size:14.5px;line-height:1.8;font-weight:600';
+    t.textContent = (c.kind==='bad' ? '❌ ' : '✅ ') + (c.kind==='bad' ? c.err : describe(c));
+    row.appendChild(t);
+    const q = document.createElement('div'); q.style.cssText='font-size:12px;color:var(--ink-soft);margin-top:2px'; q.textContent = 'من قولك: ' + c.raw; row.appendChild(q);
+    if(c.kind!=='bad' && c.tgt && c.tgt.cands && c.tgt.cands.length>1){
+      const w = document.createElement('div'); w.className='field'; w.style.marginTop='6px';
+      w.innerHTML = '<label>يوجد أكثر من شخص بهذا الاسم، اختر:</label>';
+      const s = document.createElement('select');
+      c.tgt.cands.forEach(p=>{
+        const o = document.createElement('option'); o.value=p.id;
+        const fa = p.father_id && state.people[p.father_id] ? ' (ابن/ابنة ' + nameOf(state.people[p.father_id]) + ')' : '';
+        o.textContent = nameOf(p) + fa; s.appendChild(o);
+      });
+      s.value = c.sel; s.onchange = ()=>{ c.sel = s.value; t.textContent = '✅ ' + describe(c); };
+      w.appendChild(s); row.appendChild(w);
+    }
+    box.appendChild(row);
+  });
+  const note = document.createElement('div'); note.className='hint'; note.style.marginTop='10px';
+  note.textContent = 'إن أخطأ شيء بعد التنفيذ، زر «↩️ تراجع» يرجع خطوة خطوة.';
+  box.appendChild(note);
+  $('vc-run').disabled = !ok;
+}
+
+/* ---------- execution: drives the app's own forms, so all its rules still apply ---------- */
+function setVal(id, v){ const e=$(id); e.value = v; e.dispatchEvent(new Event('input',{bubbles:true})); e.dispatchEvent(new Event('change',{bubbles:true})); }
+function splitName(n){ const w = n.trim().split(/\s+/); return {first:w[0]||'', last:w.slice(1).join(' ')}; }
+function newIdAfter(before){ return Object.keys(state.people).find(k=>!before.has(k)) || null; }
+function targetId(c, created){
+  if(c.tgt.virtual){ return created[c.tgt.virtual.idx] || null; }
+  return c.sel || null;
+}
+function execOne(c, created){
+  const before = new Set(Object.keys(state.people));
+  if(c.kind==='root'){
+    $('btn-add-root').click();
+    const n = splitName(c.newName);
+    setVal('f-first', n.first); setVal('f-last', n.last);
+    document.querySelector(`input[name=f-gender][value=${c.gender}]`).checked = true;
+    if(c.dead){ const r=document.querySelector('input[name=f-alive][value=dead]'); r.checked=true; r.dispatchEvent(new Event('change',{bubbles:true})); }
+    $('btn-save-person').click();
+    const id = newIdAfter(before); if(!id) throw new Error('لم يُحفظ'); created[c.id]=id; return;
+  }
+  const id = targetId(c, created);
+  if(!id || !state.people[id]) throw new Error('الشخص غير موجود');
+  if(c.kind==='add'){
+    openAddRelation(id);
+    const sel = $('rel-type');
+    if(!sel || ![...sel.options].some(o=>o.value===c.type)){
+      closeAllModals();
+      throw new Error('التطبيق لا يسمح بهذه الإضافة لهذا الشخص (قاعدة النسب أو الأب والأم موجودان)');
+    }
+    sel.value = c.type; sel.dispatchEvent(new Event('change',{bubbles:true}));
+    const n = splitName(c.newName);
+    setVal('rel-first', n.first); setVal('rel-last', n.last);
+    if(c.dead){ const r=document.querySelector('input[name=rel-alive][value=dead]'); if(r) r.checked=true; }
+    $('btn-save-relation').click();
+    const nid = newIdAfter(before); if(!nid) throw new Error('لم يُحفظ'); created[c.id]=nid; return;
+  }
+  if(c.kind==='event'){
+    const p = state.people[id]; pushUndo(); if(!p.events) p.events=[];
+    const iso = c.date ? (c.date.d&&c.date.m ? `${c.date.y}-${String(c.date.m).padStart(2,'0')}-${String(c.date.d).padStart(2,'0')}` : (c.date.m ? `${c.date.y}-${String(c.date.m).padStart(2,'0')}` : String(c.date.y))) : '';
+    p.events.push({ id: uid('ev'), type:c.evType||'أخرى', date:iso, place:c.place||'', attendance:c.attend||'' });
+    logAction(`تم تسجيل حدث "${c.evType}" لـ${fullName(p)}`); saveData(); render(); return;
+  }
+  openEditPerson(id);
+  if(c.kind==='rename'){
+    const n = splitName(c.newName);
+    setVal('f-first', n.first); if(n.last) setVal('f-last', n.last);
+  }
+  if(c.kind==='birth'){
+    setVal('f-birth-year', c.date.y); setVal('f-birth-month', c.date.m||''); setVal('f-birth-day', c.date.d||'');
+  }
+  if(c.kind==='death'){
+    const r=document.querySelector('input[name=f-alive][value=dead]'); r.checked=true; r.dispatchEvent(new Event('change',{bubbles:true}));
+    if(c.date){ setVal('f-death-year', c.date.y); setVal('f-death-month', c.date.m||''); setVal('f-death-day', c.date.d||''); }
+  }
+  $('btn-save-person').click();
+}
+function runPlan(plan){
+  const skipped = plan.filter(c=>c.kind==='bad').length;
+  const created = {}; const results = [];
+  plan.forEach(c=>{
+    if(c.kind==='bad'){ return; }
+    try{ execOne(c, created); results.push({ok:true, text:describe(c)}); }
+    catch(e){ results.push({ok:false, text:describe(c)+' — '+e.message}); }
+  });
+  closeAllModals();
+  const box = $('vc-step3'); box.innerHTML='';
+  const okN = results.filter(r=>r.ok).length;
+  const h = document.createElement('div'); h.className='hint';
+  h.textContent = `تم تنفيذ ${okN} من ${results.length}.` + (skipped ? ` وتجاهلتُ ${skipped} جملة لم أفهمها.` : ''); box.appendChild(h);
+  results.forEach(r=>{
+    const d = document.createElement('div'); d.style.cssText='padding:8px 4px;border-bottom:1px solid var(--line);font-size:14px;line-height:1.7';
+    d.textContent = (r.ok?'✅ ':'❌ ')+r.text; box.appendChild(d);
+  });
+  $('vc-step1').style.display='none'; $('vc-step2').style.display='none'; box.style.display='';
+  $('vc-foot1').style.display='none'; $('vc-foot2').style.display='none'; $('vc-foot3').style.display='';
+  openModal('modal-voice');
+  render();
+}
+
+/* ---------- speech ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, listening = false;
+function setStatus(t){ $('vc-status').textContent = t; }
+function stopListen(){ try{ rec && rec.stop(); }catch(e){} }
+function startListen(){
+  if(!SR){ setStatus('هذا المتصفح لا يدعم الاستماع. اكتب جملتك في المربع (يمكنك استخدام زر الميكروفون في لوحة المفاتيح).'); return; }
+  if(listening){ stopListen(); return; }
+  rec = new SR(); rec.lang = 'ar-SA'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+  const base = $('vc-text').value.trim();
+  rec.onstart = ()=>{ listening = true; $('vc-mic').textContent='⏹️ توقف'; setStatus('🔴 أسمعك... تكلّم الآن'); };
+  rec.onresult = ev=>{
+    let txt = ''; for(let i=0;i<ev.results.length;i++) txt += ev.results[i][0].transcript;
+    $('vc-text').value = (base ? base + ' ثم ' : '') + txt;
+  };
+  rec.onerror = ev=>{
+    const m = { 'not-allowed':'لم يُسمح بالميكروفون. اسمح به من إعدادات المتصفح للموقع ثم أعد المحاولة.', 'service-not-allowed':'لم يُسمح بالميكروفون.', 'no-speech':'لم أسمع شيئًا. اضغط وتكلّم مرة أخرى.', 'audio-capture':'لا يوجد ميكروفون يعمل.', 'network':'تحتاج إنترنت ليعمل الاستماع.' };
+    setStatus(m[ev.error] || 'تعذّر الاستماع. اكتب جملتك في المربع.');
+  };
+  rec.onend = ()=>{ listening = false; $('vc-mic').textContent='🎤 اضغط وتكلّم'; if($('vc-status').textContent.startsWith('🔴')) setStatus('تم. صحّح الكلام إن لزم ثم اضغط «افهم كلامي».'); };
+  try{ rec.start(); }catch(e){ setStatus('تعذّر بدء الاستماع.'); }
+}
+let currentPlan = [];
+let voiceCtx = null;
+function openVoice(ctx){
+  if(!guardEdit()) return;
+  voiceCtx = (typeof ctx==='string' && state.people[ctx]) ? ctx : null;
+  const cb = $('vc-ctx'); if(voiceCtx){ cb.style.display=''; cb.textContent = '👤 الشخص: ' + nameOf(state.people[voiceCtx]) + ' (تُنفَّذ الأوامر عليه ما لم تذكر غيره)'; $('vc-examples').innerHTML = '<b>أمثلة:</b><br>• أضف ابن اسمه محمد<br>• أضف زوجة اسمها فاطمة<br>• أضف مناسبة زواج بتاريخ 12/5/2025 في الرياض<br>• ميلاده سنة 1990<br>• توفي سنة 2015<br>• غيّر الاسم إلى محمود'; } else { cb.style.display='none'; $('vc-examples').innerHTML = EX_DEFAULT; }
+  $('vc-step1').style.display=''; $('vc-step2').style.display='none'; $('vc-step3').style.display='none';
+  $('vc-foot1').style.display=''; $('vc-foot2').style.display='none'; $('vc-foot3').style.display='none';
+  $('vc-text').value=''; setStatus(SR ? '' : 'هذا المتصفح لا يدعم الاستماع. اكتب جملتك في المربع.');
+  if(!SR) $('vc-mic').style.display='none'; else $('vc-mic').style.display='';
+  openModal('modal-voice');
+}
+const EX_DEFAULT = $('vc-examples').innerHTML;
+$('btn-voice').addEventListener('click', ()=>openVoice());
+window.__openVoiceFor = pid => openVoice(pid);
+document.addEventListener('click', e=>{ if(e.target.closest('#card-voice-btn') && cardOpenPid){ const pid = cardOpenPid; closeAllModals(); openVoice(pid); } });
+$('vc-mic').addEventListener('click', startListen);
+$('vc-understand').addEventListener('click', ()=>{
+  stopListen();
+  const t = $('vc-text').value.trim();
+  if(!t){ setStatus('اكتب أو قل جملة أولًا.'); return; }
+  currentPlan = buildPlan(t, voiceCtx);
+  if(!currentPlan.length){ setStatus('لم أجد جملة مفهومة.'); return; }
+  renderPlan(currentPlan);
+  $('vc-step1').style.display='none'; $('vc-step2').style.display='';
+  $('vc-foot1').style.display='none'; $('vc-foot2').style.display='';
+});
+$('vc-back').addEventListener('click', ()=>{
+  $('vc-step2').style.display='none'; $('vc-step1').style.display='';
+  $('vc-foot2').style.display='none'; $('vc-foot1').style.display='';
+});
+$('vc-run').addEventListener('click', ()=>{ if(guardEdit()) runPlan(currentPlan); });
+document.addEventListener('click', e=>{ if(e.target.closest('#modal-voice [data-close]')) stopListen(); });
+
+/* ---------- export: PNG + PDF ---------- */
+function treeToCanvas(maxPx){
+  return new Promise((resolve,reject)=>{
+    const src = document.getElementById('tree-svg');
+    if(!people().length){ reject(new Error('الشجرة فارغة')); return; }
+    const bb = src.getBBox();
+    const pad = 30, x = bb.x-pad, y = bb.y-pad, w = bb.width+pad*2, h = bb.height+pad*2;
+    const clone = src.cloneNode(true);
+    const a = src.querySelectorAll('*'), b = clone.querySelectorAll('*');
+    const props = ['fill','stroke','stroke-width','stroke-dasharray','stroke-linecap','stroke-linejoin','opacity','font-family','font-size','font-weight','text-anchor','direction'];
+    for(let i=0;i<a.length;i++){
+      const cs = getComputedStyle(a[i]); let st='';
+      props.forEach(p=>{ const v=cs.getPropertyValue(p); if(v) st += p+':'+v+';'; });
+      b[i].setAttribute('style', st); b[i].removeAttribute('class');
+    }
+    clone.removeAttribute('style');
+    clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+    clone.setAttribute('viewBox', `${x} ${y} ${w} ${h}`);
+    clone.setAttribute('width', w); clone.setAttribute('height', h);
+    const bg = document.createElementNS('http://www.w3.org/2000/svg','rect');
+    bg.setAttribute('x',x); bg.setAttribute('y',y); bg.setAttribute('width',w); bg.setAttribute('height',h); bg.setAttribute('fill','#F7F2E7');
+    clone.insertBefore(bg, clone.firstChild);
+    const xml = new XMLSerializer().serializeToString(clone);
+    const scale = Math.min(2, Math.sqrt((maxPx||16e6)/(w*h)));
+    const img = new Image();
+    img.onload = ()=>{
+      const cv = document.createElement('canvas'); cv.width = Math.max(1,Math.round(w*scale)); cv.height = Math.max(1,Math.round(h*scale));
+      const ctx = cv.getContext('2d'); ctx.fillStyle='#F7F2E7'; ctx.fillRect(0,0,cv.width,cv.height);
+      ctx.drawImage(img,0,0,cv.width,cv.height); resolve(cv);
+    };
+    img.onerror = ()=>reject(new Error('تعذّر رسم الصورة'));
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+  });
+}
+function download(blob, name){
+  const url = URL.createObjectURL(blob); const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 4000);
+}
+function stamp(){ return new Date().toISOString().slice(0,10); }
+function exStatus(t){ $('ex-status').textContent = t; }
+$('ex-png').addEventListener('click', async ()=>{
+  try{
+    exStatus('جارٍ تجهيز الصورة...');
+    const cv = await treeToCanvas();
+    // title band
+    const out = document.createElement('canvas'); const band = Math.round(cv.width*0.06)+40;
+    out.width = cv.width; out.height = cv.height + band;
+    const ctx = out.getContext('2d'); ctx.fillStyle='#F7F2E7'; ctx.fillRect(0,0,out.width,out.height);
+    ctx.fillStyle='#20302E'; ctx.font = `700 ${Math.round(band*0.55)}px Cairo, Tahoma, Arial, sans-serif`; ctx.direction='rtl'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('شجرة العائلة', out.width/2, band/2);
+    ctx.drawImage(cv,0,band);
+    out.toBlob(b=>{ if(!b){ exStatus('تعذّر إنشاء الصورة'); return; } download(b, `شجرة-العائلة-${stamp()}.png`); exStatus('تم حفظ الصورة على جهازك ✅'); }, 'image/png');
+  }catch(e){ exStatus('تعذّر: '+e.message); }
+});
+
+function wrap(ctx, text, maxW){
+  const words = String(text).split(' '); const lines = []; let cur='';
+  words.forEach(w=>{ const t = cur ? cur+' '+w : w; if(ctx.measureText(t).width>maxW && cur){ lines.push(cur); cur=w; } else cur=t; });
+  if(cur) lines.push(cur); return lines;
+}
+function fd(s){ if(!s) return ''; const m = String(s).split('-'); return m.length===3 ? `${+m[2]}/${+m[1]}/${m[0]}` : (m.length===2 ? `${+m[1]}/${m[0]}` : m[0]); }
+function personBlock(p){
+  const lines = [];
+  const par = [p.father_id && state.people[p.father_id] ? nameOf(state.people[p.father_id]) : '', p.mother_id && state.people[p.mother_id] ? nameOf(state.people[p.mother_id]) : ''].filter(Boolean);
+  const sp = spouseOptions(p.id).map(nameOf);
+  const kids = childrenOf(p.id).filter(c=>!c.alias_of).map(nameOf);
+  if(p.birth_date) lines.push('الميلاد: '+fd(p.birth_date));
+  if(p.deceased) lines.push('الوفاة: '+(p.death_date?fd(p.death_date):'متوفى'));
+  if(p.job) lines.push('المهنة: '+p.job);
+  if(par.length) lines.push('الوالدان: '+par.join(' و'));
+  if(sp.length) lines.push((p.gender==='m'?'الزوجة: ':'الزوج: ')+sp.join('، '));
+  if(kids.length) lines.push('الأبناء: '+kids.join('، '));
+  return lines;
+}
+function jpegBytes(cv){ const d = cv.toDataURL('image/jpeg',0.88).split(',')[1]; const bin = atob(d); const u = new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return u; }
+function buildPdf(pages){
+  const enc = new TextEncoder(); const parts=[]; let len=0; const off=[];
+  const push = x=>{ const b = typeof x==='string'?enc.encode(x):x; parts.push(b); len+=b.length; };
+  const N = 2 + pages.length*3;
+  push('%PDF-1.4\n');
+  off[1]=len; push('1 0 obj\n<</Type/Catalog/Pages 2 0 R>>\nendobj\n');
+  const kids = pages.map((_,i)=>`${5+3*i} 0 R`).join(' ');
+  off[2]=len; push(`2 0 obj\n<</Type/Pages/Kids[${kids}]/Count ${pages.length}>>\nendobj\n`);
+  pages.forEach((pg,i)=>{
+    const im=3+3*i, ct=4+3*i, pgo=5+3*i;
+    const PW = (pg.w*0.48).toFixed(2), PH = (pg.h*0.48).toFixed(2);
+    off[im]=len; push(`${im} 0 obj\n<</Type/XObject/Subtype/Image/Width ${pg.w}/Height ${pg.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${pg.jpeg.length}>>\nstream\n`); push(pg.jpeg); push('\nendstream\nendobj\n');
+    const cs = `q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
+    off[ct]=len; push(`${ct} 0 obj\n<</Length ${cs.length}>>\nstream\n${cs}\nendstream\nendobj\n`);
+    off[pgo]=len; push(`${pgo} 0 obj\n<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${PW} ${PH}]/Resources<</XObject<</Im0 ${im} 0 R>>>>/Contents ${ct} 0 R>>\nendobj\n`);
+  });
+  const xref = len; let x = `xref\n0 ${N+1}\n0000000000 65535 f \n`;
+  for(let i=1;i<=N;i++) x += String(off[i]).padStart(10,'0')+' 00000 n \n';
+  push(x+`trailer\n<</Size ${N+1}/Root 1 0 R>>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts, {type:'application/pdf'});
+}
+$('ex-pdf').addEventListener('click', async ()=>{
+  try{
+    exStatus('جارٍ تجهيز الكتاب... قد يأخذ بضع ثوانٍ');
+    const list = people();
+    if(!list.length){ exStatus('الشجرة فارغة'); return; }
+    const FONT = 'Cairo, Tahoma, Arial, sans-serif';
+    const pages = [];
+    const mk = (w,h)=>{ const cv = document.createElement('canvas'); cv.width=w; cv.height=h; const c = cv.getContext('2d'); c.fillStyle='#FFFCF5'; c.fillRect(0,0,w,h); c.direction='rtl'; c.textBaseline='alphabetic'; return {cv,c,w,h}; };
+    // cover
+    { const p = mk(1240,1754), c = p.c;
+      c.strokeStyle='#B98A2E'; c.lineWidth=6; c.strokeRect(60,60,1120,1634);
+      c.fillStyle='#20302E'; c.textAlign='center'; c.font=`800 110px ${FONT}`; c.fillText('الكتاب العائلي', 620, 640);
+      c.fillStyle='#B98A2E'; c.font=`700 56px ${FONT}`; c.fillText('شجرة العائلة', 620, 740);
+      c.fillStyle='#4B5A57'; c.font=`600 40px ${FONT}`;
+      c.fillText(`عدد الأشخاص: ${list.length}`, 620, 900);
+      const d = new Date(); c.fillText(`تاريخ الإصدار: ${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`, 620, 970);
+      pages.push({w:p.w,h:p.h,jpeg:jpegBytes(p.cv)}); }
+    // tree page (landscape)
+    { const tree = await treeToCanvas(12e6);
+      const p = mk(1754,1240), c = p.c;
+      c.fillStyle='#20302E'; c.textAlign='center'; c.font=`800 54px ${FONT}`; c.fillText('شجرة العائلة', 877, 90);
+      const mw = 1754-120, mh = 1240-190; const s = Math.min(mw/tree.width, mh/tree.height);
+      const dw = tree.width*s, dh = tree.height*s;
+      c.drawImage(tree, (1754-dw)/2, 130+(mh-dh)/2, dw, dh);
+      pages.push({w:p.w,h:p.h,jpeg:jpegBytes(p.cv)}); }
+    // people pages
+    let gens = {}; try{ gens = computeGenerations() || {}; }catch(e){}
+    const sorted = list.slice().sort((a,b)=>((gens[a.id]||0)-(gens[b.id]||0)) || ((a._order||0)-(b._order||0)));
+    let p = null, y = 0, pageNo = 0;
+    const newPage = ()=>{ if(p) pages.push({w:p.w,h:p.h,jpeg:jpegBytes(p.cv)}); p = mk(1240,1754); pageNo++; const c=p.c;
+      c.fillStyle='#20302E'; c.textAlign='right'; c.font=`800 52px ${FONT}`; c.fillText(pageNo===1?'أفراد العائلة':'أفراد العائلة (تابع)', 1140, 130);
+      c.strokeStyle='#B98A2E'; c.lineWidth=3; c.beginPath(); c.moveTo(100,160); c.lineTo(1140,160); c.stroke(); y = 230; };
+    newPage();
+    sorted.forEach(per=>{
+      const lines = personBlock(per);
+      const c = p.c;
+      c.font = `500 32px ${FONT}`;
+      const wrapped = []; lines.forEach(l=>wrap(c,l,1000).forEach((x,i)=>wrapped.push(i?('   '+x):x)));
+      const need = 64 + wrapped.length*46 + 24;
+      if(y + need > 1660) newPage();
+      const cc = p.c;
+      cc.fillStyle = per.gender==='f' ? '#8B3F4E' : '#2A4E67'; cc.textAlign='right'; cc.font=`800 40px ${FONT}`;
+      cc.fillText(nameOf(per), 1140, y);
+      cc.fillStyle='#20302E'; cc.font=`500 32px ${FONT}`;
+      let yy = y + 50; wrapped.forEach(l=>{ cc.fillText(l, 1120, yy); yy+=46; });
+      cc.strokeStyle='#E0D7BF'; cc.lineWidth=1.5; cc.beginPath(); cc.moveTo(100,yy-8); cc.lineTo(1140,yy-8); cc.stroke();
+      y = yy + 28;
+    });
+    pages.push({w:p.w,h:p.h,jpeg:jpegBytes(p.cv)});
+    const blob = buildPdf(pages);
+    download(blob, `الكتاب-العائلي-${stamp()}.pdf`);
+    exStatus(`تم حفظ الكتاب (${pages.length} صفحات) على جهازك ✅`);
+  }catch(e){ exStatus('تعذّر: '+e.message); console.warn(e); }
+});
+$('btn-family-book').addEventListener('click', ()=>{
+  const m = $('tb-more-menu'); if(m) m.style.display='none';
+  exStatus(''); openModal('modal-export');
+});
+
+/* ---------- reset (double confirmation + automatic backup) ---------- */
+$('btn-reset').addEventListener('click', ()=>{
+  if(!guardEdit()) return;
+  const m = $('tb-more-menu'); if(m) m.style.display='none';
+  const n = people().length;
+  $('rs-warn').innerHTML = n ? `⚠️ سيُمسح كل ما في هذه الصفحة من الشجرة: <b>${n}</b> شخصًا وكل علاقاتهم وأحداثهم. هل أنت متأكد أنك تريد البدء من الصفر؟` : 'الشجرة فارغة أصلًا، لا يوجد ما يُمسح.';
+  $('rs-next').style.display = n ? '' : 'none';
+  $('rs-step1').style.display=''; $('rs-step2').style.display='none'; $('rs-foot1').style.display=''; $('rs-foot2').style.display='none';
+  $('rs-word').value=''; $('rs-go').disabled = true;
+  openModal('modal-reset');
+});
+$('rs-next').addEventListener('click', ()=>{
+  $('rs-step1').style.display='none'; $('rs-step2').style.display=''; $('rs-foot1').style.display='none'; $('rs-foot2').style.display='';
+  $('rs-word').focus();
+});
+$('rs-word').addEventListener('input', ()=>{ $('rs-go').disabled = nrm($('rs-word').value)!=='تصفير'; });
+$('rs-go').addEventListener('click', ()=>{
+  if(!guardEdit()) return;
+  if(nrm($('rs-word').value)!=='تصفير') return;
+  $('btn-backup').click();               // automatic backup download first
+  setTimeout(()=>{
+    pushUndo();
+    const settings = state.settings || { whatsapp_enabled:true };
+    state.people = {}; state.marriages = {}; state.log = [{ ts:new Date().toISOString(), text:'تم تصفير الشجرة' }];
+    state.settings = settings;
+    saveData(); render(); centerTree(); closeAllModals();
+    toast('تم التصفير. النسخة الاحتياطية نزلت على جهازك، ويمكنك أيضًا الضغط على «تراجع».');
+  }, 400);
+});
+
+/* ---------- read the tree aloud ("اسمع الشجرة") ---------- */
+let narr = null;
+function listJoin(a){ return a.length<=1 ? (a[0]||'') : a.slice(0,-1).join('، ')+' و'+a[a.length-1]; }
+function buildNarration(){
+  const segs = []; const list = people();
+  let gens = {}; try{ gens = computeGenerations() || {}; }catch(e){}
+  segs.push({text:`في الشجرة ${list.length} ${list.length===1?'شخص':(list.length<=10?'أشخاص':'شخصًا')}.`, id:null});
+  const ms = Object.values(state.marriages).filter(m=>state.people[m.husband_id]&&state.people[m.wife_id]&&!state.people[m.husband_id].alias_of);
+  ms.sort((a,b)=>((gens[a.husband_id]||0)-(gens[b.husband_id]||0)) || ((a.order||0)-(b.order||0)));
+  const seenKids = new Set();
+  ms.forEach(m=>{
+    const h = state.people[m.husband_id], w = state.people[m.wife_id];
+    const kids = childrenOf(h.id).filter(c=>!c.alias_of && c.mother_id===w.id);
+    kids.forEach(k=>seenKids.add(k.id));
+    let t = `${nameOf(h)} تزوّج ${nameOf(w)}`;
+    if(kids.length){
+      const sons = kids.filter(k=>k.gender==='m').map(nameOf), dau = kids.filter(k=>k.gender==='f').map(nameOf);
+      const bits = [];
+      if(sons.length) bits.push((sons.length===1?'ابنهما ':'أبناؤهما ')+listJoin(sons));
+      if(dau.length) bits.push((dau.length===1?'وبنتهما ':'وبناتهما ')+listJoin(dau));
+      t += '، '+bits.join(' ').replace('، وبن',' وبن');
+    } else t += '، ولا أبناء مسجلون لهما.';
+    segs.push({text:t, id:h.id});
+  });
+  // children whose parents are not a recorded couple
+  list.filter(p=>p.father_id && !seenKids.has(p.id) && state.people[p.father_id] && !state.people[p.father_id].is_unknown).forEach(p=>{
+    segs.push({text:`${nameOf(p)} ابن ${nameOf(state.people[p.father_id])}.`.replace(' ابن ', p.gender==='f'?' ابنة ':' ابن '), id:p.id});
+  });
+  return segs;
+}
+function ensureBar(){
+  let b = $('listen-bar'); if(b) return b;
+  b = document.createElement('div'); b.id='listen-bar';
+  b.style.cssText='position:fixed;left:12px;right:12px;bottom:14px;z-index:300;background:#FFFCF5;border:2px solid var(--gold);border-radius:14px;box-shadow:0 10px 30px rgba(32,48,46,.3);padding:12px 14px;display:none;gap:10px;align-items:center;font-family:Cairo';
+  b.innerHTML='<div style="flex:1;font-size:15px;line-height:1.8;font-weight:600" id="listen-text"></div><button class="btn btn-danger" id="listen-stop">⏹️ إيقاف</button>';
+  document.body.appendChild(b); $('listen-stop').addEventListener('click', stopNarration); return b;
+}
+function stopNarration(){
+  narr = null; try{ speechSynthesis.cancel(); }catch(e){}
+  const b = $('listen-bar'); if(b) b.style.display='none';
+}
+function speakSeg(i, token){
+  if(!narr || narr.token!==token) return;
+  if(i>=narr.segs.length){ $('listen-text').textContent='انتهت القراءة ✅'; setTimeout(()=>{ if(narr&&narr.token===token) stopNarration(); }, 1800); return; }
+  const s = narr.segs[i];
+  $('listen-text').textContent = '🔊 ' + s.text;
+  if(s.id){ try{ focusOn(s.id); }catch(e){} }
+  const u = new SpeechSynthesisUtterance(s.text); u.lang='ar-SA'; u.rate=0.9;
+  if(narr.voice) u.voice = narr.voice;
+  u.onend = ()=> setTimeout(()=>speakSeg(i+1, token), 250);
+  u.onerror = ()=>{ if(narr && narr.token===token) speakSeg(i+1, token); };
+  speechSynthesis.speak(u);
+}
+$('btn-listen').addEventListener('click', ()=>{
+  if(!('speechSynthesis' in window)){ toast('هذا المتصفح لا يدعم القراءة بالصوت'); return; }
+  if(!people().length){ toast('الشجرة فارغة'); return; }
+  stopNarration();
+  const voices = speechSynthesis.getVoices();
+  const voice = voices.find(v=>/^ar/i.test(v.lang)) || null;
+  ensureBar().style.display='flex';
+  const token = Date.now();
+  narr = { segs: buildNarration(), token, voice };
+  if(!voice) toast('جهازك لا يُظهر صوتًا عربيًا، قد تكون القراءة بغير العربية. ثبّت صوتًا عربيًا من إعدادات الهاتف.');
+  speakSeg(0, token);
+});
+})();
+
 })();
 </script>
 <script>
