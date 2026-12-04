@@ -3868,13 +3868,17 @@ function parseKids(tokens){
     const nu = numOf(tokens[i]); if(nu!=null && wordKind(tokens[i])==null){ pend = nu; continue; }
     const k = wordKind(tokens[i]); if(!k) continue;
     const cnt = k.pl ? (pend||2) : (k.n===2 ? 2 : (pend||1));
-    for(let j=0;j<Math.min(cnt,12);j++) out.push({g:k.g}); pend=null;
+    for(let j=0;j<Math.min(cnt,12);j++) out.push({g:k.g});
+    if((k.pl||k.n===2||pend>1) && tokens[i+1]){ const k2=wordKind(tokens[i+1]); if(k2 && k2.g===k.g && k2.n===1 && numOf(tokens[i+1])==null) i++; }
+    pend=null;
   } return out; }
-function trigIndex(nt){ return nt.findIndex(w=>KIDTRIG.includes(w) || (w.startsWith('و')&&KIDTRIG.includes(w.slice(1)))); }
+function isTrig(w){ w=nrm(w); if(w.length>2&&w[0]==='و'&&!KIDTRIG.includes(w)) w=w.slice(1); return KIDTRIG.includes(w) || /^(انجب|خلف|رزق)/.test(w) || /^(جاب)(ه|ها|هم|وا|ت)?$/.test(w); }
+function trigIndex(nt){ return nt.findIndex(isTrig); }
 function cleanOwner(tokens){ const t=[]; tokens.forEach(w=>{ if(!FILL.includes(nrm(w))) t.push(w); }); return stripL(t); }
 const PLACE_NAME = {m:'ولد جديد', f:'بنت جديدة'};
 
 function parseRich(text, virtual, cx, plan){
+  text = text.split(' ').filter(Boolean); while(text.length>1 && ['ثم','بعدين','وبعدين','وكمان','كمان','و'].includes(nrm(text[0]))) text.shift(); text = text.join(' ');
   const tokens = text.split(' '), nt = tokens.map(nrm);
   const cmds = [];
   const mIdx = nt.findIndex(w=>MARRY.includes(w));
@@ -3936,6 +3940,7 @@ function parseRich(text, virtual, cx, plan){
     const mk = markIdx>=0 ? markIdx : -1;
     let ok=false, nStart=-1;
     if(mk>kw){ const mid = nt.slice(kw+1, mk); if(mid.every(w=>w in ORD || (stripAl(w) in ORD) || ['ال','هو','هي','ده','دي','دا','دى'].includes(w))){ ok=true; nStart=mk+1; mid.forEach(w=>{ const a=stripAl(w); if(a in ORD) ordN=ORD[a]; }); } }
+    else if(mk<0 && sameI<0 && kw===0 && tokens.length>=2 && tokens.length<=5 && !/\d/.test(text) && nt.slice(1).every(w=>!isTrig(w) && !MARRY.includes(w) && !wordKind(w) && !['ل','لا','لـ'].includes(w) && !FILL.includes(w))){ let j=1; while(j<tokens.length-1 && (nt[j] in ORD || stripAl(nt[j]) in ORD)){ ordN=ORD[stripAl(nt[j])]; j++; } ok=true; nStart=j; }
     else if(sameI>=0 && sameI<kw){ const mid = nt.slice(kw+1, kw+3).filter(w=>w in ORD || stripAl(w) in ORD); mid.forEach(w=>{ ordN=ORD[stripAl(w)]; }); ok=true; nStart = kw+1+mid.length; }
     if(ok){
       nameTok = tokens.slice(nStart).filter(w=>!NAME_MARK.includes(nrm(w)));
@@ -3953,10 +3958,19 @@ function parseRich(text, virtual, cx, plan){
       const father = cx.person ? refTgt(cx.person) : null;
       if(!father) return [{raw:text, kind:'bad', err:'لمن هذا الابن؟ اذكر الأب أولًا'}];
       const id = nextIdx();
-      addCmd(Object.assign(baseCmd(),{kind:'add', type:g==='m'?'son':'daughter', tgt:father, newName, dead:false}));
+      let fullNew = newName; if(nameTok.length===1 && father.cands && father.cands[0] && father.cands[0].last_name) fullNew = newName+' '+father.cands[0].last_name;
+      addCmd(Object.assign(baseCmd(),{kind:'add', type:g==='m'?'son':'daughter', tgt:father, newName:fullNew, dead:false, autoLast:true}));
       virtual.push({key:nrm(newName), idx:id, name:newName}); cx.kids.push({ref:{v:id,name:newName}, g, named:true});
       return cmds;
     }
+  }
+  if(cx.kids && tokens.length<=3 && !/\d/.test(text) && !nt.some(w=>isTrig(w)||MARRY.includes(w)||wordKind(w)||NAME_MARK.includes(w)||FILL.includes(w)||w in ORD||['ل','الي','الى','عن','من','في','غير','اسم','مناسبه','حدث'].includes(w))){
+    const kid = cx.kids.find(k=>!k.named);
+    if(kid){ const newName = tokens.join(' ');
+      const oldRef = JSON.parse(JSON.stringify(kid.ref)); kid.named=true; kid.ref.name=newName;
+      const tg = refTgt(oldRef);
+      if(tg){ const vv = virtual.find(v=>v.idx===kid.ref.v); if(vv){ vv.key=nrm(newName); vv.name=newName; }
+        addCmd(Object.assign(baseCmd(),{kind:'rename', tgt:tg, newName, fromPh:true})); return cmds; } }
   }
   return null;
 }
@@ -4168,6 +4182,7 @@ function execOne(c, created){
     sel.value = c.type; sel.dispatchEvent(new Event('change',{bubbles:true}));
     const n = splitName(c.newName);
     setVal('rel-first', n.first); setVal('rel-last', n.last);
+    if(!n.last && c.autoLast){ const f=state.people[id]; if(f&&f.last_name) setVal('rel-last', f.last_name); }
     if(c.dead){ const r=document.querySelector('input[name=rel-alive][value=dead]'); if(r) r.checked=true; }
     $('btn-save-relation').click();
     const nid = newIdAfter(before); if(!nid) throw new Error('لم يُحفظ'); created[c.id]=nid; return;
