@@ -1563,6 +1563,15 @@ function marriageLineColor(m){
   if(idx<=0) return null; // first marriage: keep default color
   return WIFE_LINE_COLORS[(idx-1) % WIFE_LINE_COLORS.length];
 }
+// When a person has several marriages, each marriage's children bus line is drawn at its own
+// vertical level (instead of all on the same row) so the horizontal lines never overlap.
+function marriageLevel(m){
+  const hm = marriagesOf(m.husband_id), wm = marriagesOf(m.wife_id);
+  const sib = hm.length>1 ? hm : (wm.length>1 ? wm : null);
+  if(!sib) return {k:0,n:1};
+  const sorted = sib.slice().sort((a,b)=>(a.order||0)-(b.order||0));
+  return {k:Math.max(0,sorted.findIndex(x=>x.id===m.id)), n:sorted.length};
+}
 function personColor(p){
   if(p.is_unknown) return {fill:'#DAD3C2', stroke:'var(--grey-deep)'};
   if(p.gender==='m') return {fill:'#DCEAF3', stroke:'var(--male-deep)', solid:'var(--male)'};
@@ -1643,9 +1652,10 @@ function render(){
     if(kids.length){
       const kidsWithPos = kids.map(k=>({k,P:pos[k.id]})).filter(o=>o.P);
       if(kidsWithPos.length){
-        const branchColor = marriageLineColor(m) || 'var(--line)';
+        const mlv = marriageLevel(m);
+        const branchColor = marriageLineColor(m) || (mlv.n>1 ? '#C2562F' : 'var(--line)');
         const kidsY = kidsWithPos.map(o=>o.P);
-        const dropY = Math.max(h.y,w.y)+GEN_H/2;
+        const dropY = Math.max(h.y,w.y)+GEN_H/2 + (mlv.n>1 ? (mlv.k-(mlv.n-1)/2)*Math.min(24,110/(mlv.n-1)) : 0);
         el('line',{x1:midx,y1:circleY,x2:midx,y2:dropY,class:'link-line',stroke:branchColor,'stroke-width':2},linksLayer);
         // include midx in the bus span too -- otherwise a lone child who has their own spouse
         // (so their own box isn't centered under the marriage) leaves a visible gap between
