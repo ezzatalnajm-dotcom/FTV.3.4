@@ -4729,12 +4729,27 @@ function chipWarn(hostEl, arr){
 function nameOk(v){ v=(v||'').trim(); if(!v) return false; const t=cl(v).split(' '); return t.length===1 || JOINW.has(nr(t[0])) && t.length===2; }
 /* ---------- home ---------- */
 function home(pid){
-  W={pid:pid||null}; title('🧭 إضافة بالخطوات'); const b=$('wz-body'); b.innerHTML='';
-  b.appendChild(E('div','hint','اختر ما تريد إضافته. كل خطوة تقولها بصوتك أو تكتبها، ثم تراجع كل شيء قبل الحفظ. لا يتغير شيء في الشجرة حتى تضغط «حفظ».'));
-  const mk=(t,s,f)=>{ const x=E('button','btn btn-primary',t); x.style.cssText='width:100%;padding:16px;font-size:16px;margin-top:10px;text-align:right'; const d=E('div',null,s); d.style.cssText='font-size:12px;font-weight:500;margin-top:4px;opacity:.9'; x.appendChild(d); x.onclick=f; b.appendChild(x); };
-  mk('💍 زواج وأبناء','الزوج والزوجة (ويمكن زوجة ثانية)، ثم الأبناء الذكور، ثم البنات',()=>marry(pid));
-  mk('👨‍👦 أب أو أم لشخص موجود','مثل: «عزت شعبان أبوه مين؟»',()=>parent(pid));
-  foot([{t:'إلغاء',f:closeW}]); show();
+  W={pid:(pid&&state.people[pid]&&isReal(state.people[pid]))?pid:''}; title('🧭 الخطوة الأولى: اختر الشخص'); const b=$('wz-body'); b.innerHTML='';
+  b.appendChild(E('div','hint','اختر شخصًا موجودًا في الشجرة تريد أن تكمل منه. لا يتغير شيء في الشجرة حتى تحفظ في آخر خطوة. إن لم تعرف من، اضغط «إنهاء».'));
+  const all=Object.values(state.people).filter(isReal).sort((x,y)=>(x.first_name||'').localeCompare(y.first_name||'','ar'));
+  const q=E('input'); q.type='text'; q.placeholder='🔎 اكتب جزءًا من الاسم للبحث'; q.className='input'; q.style.cssText='width:100%;margin-top:10px;padding:12px;font-size:16px;box-sizing:border-box'; b.appendChild(q);
+  const sel=E('select'); sel.id='wz-person'; sel.style.cssText='width:100%;margin-top:8px;padding:12px;font-size:16px'; b.appendChild(sel);
+  const info=E('div','hint'); info.style.marginTop='8px'; b.appendChild(info);
+  const goNext=()=>{ const p=state.people[W.pid]; if(!p) return; if(p.gender==='m') marry(W.pid); else { parent(W.pid); } };
+  function fill(){
+    const t=nr(q.value||''); const keep=W.pid;
+    sel.innerHTML=''; const o0=E('option',null,'— اختر شخصًا —'); o0.value=''; sel.appendChild(o0);
+    all.filter(p=>!t||nr(p.first_name+' '+(p.last_name||'')+' '+fa1(p)).includes(t)||p.id===keep).forEach(p=>{ const o=E('option',null,lab(p)); o.value=p.id; sel.appendChild(o); });
+    sel.value=keep||''; draw();
+  }
+  function draw(){
+    W.pid=sel.value; const p=W.pid?state.people[W.pid]:null;
+    info.textContent=p?'👤 المختار: '+lab(p):(all.length?'لم تختر أحدًا بعد.':'لا يوجد أشخاص في الشجرة بعد.');
+    foot([{t:'إنهاء',f:closeW},{t:'التالي ◀',p:1,d:!p,f:goNext}]);
+  }
+  q.oninput=()=>{ fill(); }; sel.onchange=draw;
+  fill();
+  show();
 }
 /* ---------- marriage flow ---------- */
 let M=null;
@@ -4749,9 +4764,10 @@ function mStep(){
   if(M.step===1){
     stepHead(1,'الزواج'); const b=$('wz-body');
     const pn=M.pre?state.people[M.pre]:null;
-    if(pn) b.appendChild(E('div','hint','👤 الزوج المحدد: '+lab(pn)+'. قل اسم الزوجة الجديدة فقط، أو اكتب «'+pn.first_name+' وزوجته» ثم اسمها.'));
-    dictBox(b,{id:'wz-t1',val:M.t1,hint:'قل: من تزوج من. مثال: «كريم تزوج سلمى». للزوج الذي له أب مذكور في الشجرة قل «كريم رمزي» ليظهر أبوه. إن كان للرجل زوجة سابقة فهذه تُضاف زوجة أخرى.',ph:'كريم وسلمى',on:v=>{ M.t1=v; }});
-    foot([{t:'إلغاء',f:closeW},{t:'التالي ◀',p:1,id:'wz-next',f:()=>{ stopMic(); parseM1(); M.step=2; mStep(); }}]);
+    if(pn) b.appendChild(E('div','hint','👤 '+lab(pn)+'. قل اسم زوجته فقط. (إن كان له زوجة سابقة فهذه تُضاف زوجة أخرى.)'));
+    dictBox(b,{id:'wz-t1',val:M.t1,hint:pn?'مثال: «سلمى».':'قل: من تزوج من. مثال: «كريم تزوج سلمى».',ph:'كريم وسلمى',on:v=>{ M.t1=v; }});
+    if(pn&&canParents(pn)){ const alt=E('button','btn','👨 أريد أضيف أبًا أو أمًا له بدلًا من ذلك'); alt.style.cssText='width:100%;margin-top:12px;padding:12px'; alt.onclick=()=>{ stopMic(); parent(M.pre); }; b.appendChild(alt); }
+    foot([{t:'▶ رجوع',f:()=>{ stopMic(); home(M.pre); }},{t:'إنهاء',f:closeW},{t:'التالي ◀',p:1,id:'wz-next',f:()=>{ stopMic(); parseM1(); M.step=2; mStep(); }}]);
   } else if(M.step===2||M.step===3){
     const male=M.step===2; stepHead(M.step,male?'الأبناء الذكور':'البنات'); const b=$('wz-body');
     const k=male?'tS':'tD', arr=male?'sons':'daus';
@@ -4883,7 +4899,7 @@ function mSave(){
 let PF=null;
 function parent(pid){
   PF={step:1,pre:pid&&state.people[pid]&&isReal(state.people[pid])?pid:'',psel:'',t1:'',who:{name:'',hint:''},kind:'',t2:'',p:{name:'',hint:'',fa:true}};
-  if(PF.pre){ PF.psel=PF.pre; PF.who={name:state.people[PF.pre].first_name,hint:''}; }
+  if(PF.pre){ PF.psel=PF.pre; PF.who={name:state.people[PF.pre].first_name,hint:''}; PF.step=2; }
   pStep();
 }
 function pHead(n,t){ const b=$('wz-body'); b.innerHTML=''; title('👨‍👦 الخطوة '+n+' من 3: '+t); return b; }
@@ -4900,7 +4916,7 @@ function pStep(){
     const mkb=(k,t)=>{ const x=E('button','btn'+(PF.kind===k?' btn-primary':''),t); x.style.cssText='flex:1;padding:14px;font-size:16px'; x.onclick=()=>{ PF.kind=k; pStep(); }; row.appendChild(x); };
     mkb('f','👨 أب'); mkb('m','👩 أم'); b.appendChild(row);
     dictBox(b,{id:'wz-p2',val:PF.t2,hint:'قل اسم الأب أو الأم، ثم اسم أبيه إن أردت: «شعبان محمد» تعني شعبان وأبوه محمد. الاسم المخزَّن كلمة واحدة.',ph:'شعبان محمد',on:v=>{ PF.t2=v; }});
-    foot([{t:'إلغاء',f:closeW},{t:'▶ رجوع',f:()=>{ stopMic(); PF.step=1; pStep(); }},{t:'التالي ◀',p:1,f:()=>{ stopMic(); const s=segs(PF.t2); PF.p=s[0]?{name:s[0].name,hint:s[0].hint,fa:true}:{name:'',hint:'',fa:true}; PF.step=3; pStep(); }}]);
+    foot([{t:'إلغاء',f:closeW},{t:'▶ رجوع',f:()=>{ stopMic(); if(PF.pre) home(PF.pre); else { PF.step=1; pStep(); } }},{t:'التالي ◀',p:1,f:()=>{ stopMic(); const s=segs(PF.t2); PF.p=s[0]?{name:s[0].name,hint:s[0].hint,fa:true}:{name:'',hint:'',fa:true}; PF.step=3; pStep(); }}]);
   } else pPreview();
 }
 function pPreview(){
@@ -4952,6 +4968,7 @@ function pSave(block){
   resultView(res);
 }
 /* ---------- entry points ---------- */
+$('btn-voice').style.display='none';
 const tb=document.createElement('button'); tb.className='tb-btn'; tb.id='btn-wiz'; tb.textContent='🧭 بالخطوات';
 $('btn-voice').parentNode.insertBefore(tb,$('btn-voice').nextSibling);
 tb.addEventListener('click',()=>{ if(typeof readOnly!=='undefined'&&readOnly){ toast('هذه نسخة عرض فقط'); return; } home(null); });
