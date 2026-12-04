@@ -567,7 +567,7 @@
   <div class="modal">
     <div class="modal-head"><h2>📥 معلومات النسخة المستلمة</h2><button class="modal-close" data-close>✕</button></div>
     <div class="modal-body">
-      <div class="hint">هتتحفظلك النسخة دي كصفحة منفصلة تمامًا، وتقدر ترجعلها أي وقت من "نسخ مستلمة".</div>
+      <div class="hint">وصلتك شجرة عائلة من شخص. دي نسخة ليك لوحدك، مش هتغيّر حاجة عند اللي بعتها. اكتب مين بعتها، ودوس حفظ.</div>
       <div class="field">
         <label>صفة الراسل</label>
         <select id="recv-sender-relation">
@@ -816,7 +816,7 @@ document.getElementById('btn-save-received-info').addEventListener('click', asyn
   render(); centerTree();
   setTimeout(centerTree, 80);
   toast('اتحفظت النسخة المستلمة كصفحة منفصلة -- تقدر ترجعلها من "نسخ مستلمة"');
-  showCoach('👋 أهلاً بك! دور على اسمك (أو أقرب شخص ليك) في الشجرة ودوس عليه، واختار "🧭 إضافة بالخطوات" عشان تضيف فرعك. أكد نوع العلاقة والاسم واحفظ، وكرر بنفس الطريقة.');
+  showCoach('خلاص النسخة اتحفظت. 1) دوس على اسمك في الشجرة. 2) اختار "🧭 إضافة بالخطوات". 3) قول أسماء أولادك وبناتك واحفظ. وبعد ما تخلص: دوس 🔗 مشاركة ثم رابط للمشاهدة فقط، وابعت الرابط للي بعتلك الشجرة.');
 });
 document.getElementById('btn-received-copies').addEventListener('click',()=>{
   const log = loadReceivedLog();
