@@ -816,7 +816,7 @@ document.getElementById('btn-save-received-info').addEventListener('click', asyn
   render(); centerTree();
   setTimeout(centerTree, 80);
   toast('اتحفظت النسخة المستلمة كصفحة منفصلة -- تقدر ترجعلها من "نسخ مستلمة"');
-  showCoach('👋 أهلاً بك! دور على اسمك (أو أقرب شخص ليك) في الشجرة ودوس عليه، واختار "📌 إضافة شخص ذو علاقة" عشان تضيف فرعك. أكد نوع العلاقة والاسم واحفظ، وكرر بنفس الطريقة.');
+  showCoach('👋 أهلاً بك! دور على اسمك (أو أقرب شخص ليك) في الشجرة ودوس عليه، واختار "🧭 إضافة بالخطوات" عشان تضيف فرعك. أكد نوع العلاقة والاسم واحفظ، وكرر بنفس الطريقة.');
 });
 document.getElementById('btn-received-copies').addEventListener('click',()=>{
   const log = loadReceivedLog();
@@ -1929,7 +1929,7 @@ function openRadialFor(pid, evt, isAlias){
     const evv = document.createElement('button'); evv.textContent='🎤 إضافة مناسبة بالصوت'; evv.onclick=()=>{ closeRadialMenu(); window.__openVoiceFor(pid); };
     const vv = document.createElement('button'); vv.textContent='🎤 أوامر بالصوت لهذا الشخص'; vv.onclick=()=>{ closeRadialMenu(); window.__openVoiceFor(pid); };
     const wz = document.createElement('button'); wz.textContent='🧭 إضافة بالخطوات'; wz.onclick=()=>{ closeRadialMenu(); window.__openWizFor(pid); };
-    const buttons = [edit,card,evv,wz,lineage,descend,continueShare,share,dup]; // 'add' (إضافة شخص ذو علاقة) hidden from the menu, code kept
+    const buttons = [wz,edit,card,evv,lineage,descend,continueShare,share,dup]; // 'add' (إضافة شخص ذو علاقة) hidden from the menu, code kept
     if(currentTreeId==='main'){
       const p = state.people[pid];
       // marriage/kinship corner: only for a MARRIED female, seeded as her own independent
@@ -2169,7 +2169,7 @@ document.getElementById('btn-save-person').addEventListener('click',()=>{
     selectedId = id;
     logAction(`تمت إضافة ${first} ${last}`.trim());
     if(wasEmpty && currentTreeId==='main'){
-      showCoach('🎯 الخطوة الجاية: دوس على اسمه، واختار "📌 إضافة شخص ذو علاقة"، أكد نوع العلاقة والاسم واحفظ. وكرر بنفس الطريقة لباقي أفراد العائلة.');
+      showCoach('🎯 الخطوة الجاية: دوس على اسمه، واختار "🧭 إضافة بالخطوات"، أكد نوع العلاقة والاسم واحفظ. وكرر بنفس الطريقة لباقي أفراد العائلة.');
     }
   }
   saveData(); render(); closeAllModals(); updateToolbarButtons();
