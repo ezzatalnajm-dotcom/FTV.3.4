@@ -1929,7 +1929,7 @@ function openRadialFor(pid, evt, isAlias){
     const evv = document.createElement('button'); evv.textContent='🎤 إضافة مناسبة بالصوت'; evv.onclick=()=>{ closeRadialMenu(); window.__openVoiceFor(pid); };
     const vv = document.createElement('button'); vv.textContent='🎤 أوامر بالصوت لهذا الشخص'; vv.onclick=()=>{ closeRadialMenu(); window.__openVoiceFor(pid); };
     const wz = document.createElement('button'); wz.textContent='🧭 إضافة بالخطوات'; wz.onclick=()=>{ closeRadialMenu(); window.__openWizFor(pid); };
-    const buttons = [add,edit,card,evv,wz,lineage,descend,continueShare,share,dup];
+    const buttons = [edit,card,evv,wz,lineage,descend,continueShare,share,dup]; // 'add' (إضافة شخص ذو علاقة) hidden from the menu, code kept
     if(currentTreeId==='main'){
       const p = state.people[pid];
       // marriage/kinship corner: only for a MARRIED female, seeded as her own independent
