@@ -1435,7 +1435,19 @@ function layoutTree(){
       const k = otherParentKey(c, pid, spouseIdSet);
       (groups[k]=groups[k]||[]).push(c);
     });
+    // With several spouses the row is drawn left-to-right as [spouses on the left..., person,
+    // spouses on the right...] (see placeUnit). Put each spouse's children group on that same
+    // side, in the same left-to-right order, so every wife's (or husband's) children sit under her.
+    const sideRank = {};
+    if(spouseIds.length>1){
+      const lS = [], rS = [];
+      spouseIds.forEach((sid,i)=>{ (i%2===0 ? rS : lS).push(sid); });
+      [...lS.slice().reverse(), ...rS].forEach((sid,i)=>{ sideRank[sid]=i; });
+    }
     const orderedGroupKeys = Object.keys(groups).sort((ka,kb)=>{
+      const ra = sideRank[ka]!==undefined ? sideRank[ka] : 1e6;
+      const rb = sideRank[kb]!==undefined ? sideRank[kb] : 1e6;
+      if(ra!==rb) return ra-rb;
       const oa = Math.min(...groups[ka].map(c=>c._order||0));
       const ob = Math.min(...groups[kb].map(c=>c._order||0));
       return oa-ob;
